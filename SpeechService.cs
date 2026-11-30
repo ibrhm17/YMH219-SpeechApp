@@ -132,8 +132,16 @@ internal sealed class SpeechService : IDisposable
         var synthesizer = new SpeechSynthesizer();
         try
         {
-            var turkishVoice = synthesizer.GetInstalledVoices().FirstOrDefault(voice =>
-                voice.Enabled && voice.VoiceInfo.Culture.TwoLetterISOLanguageName == "tr");
+            var availableVoices = synthesizer.GetInstalledVoices()
+                .Where(voice => voice.Enabled && !string.IsNullOrWhiteSpace(voice.VoiceInfo.Name))
+                .ToArray();
+            if (availableVoices.Length == 0)
+            {
+                throw new InvalidOperationException("Kullanılabilir bir Windows konuşma sesi bulunamadı.");
+            }
+
+            var turkishVoice = availableVoices.FirstOrDefault(voice =>
+                voice.VoiceInfo.Culture?.TwoLetterISOLanguageName == "tr");
 
             if (turkishVoice is not null)
             {
